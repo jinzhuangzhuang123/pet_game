@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二维码生成器 - 办公室萌宠寻友记</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #FF9A8B 0%, #FF6A88 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #FF6A88;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+        }
+
+        .intro {
+            background: #FFF5F5;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+            color: #666;
+        }
+
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #FFE5E5;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #FF9A8B;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #FF9A8B, #FF6A88);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 106, 136, 0.4);
+        }
+
+        .qrcode-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .qrcode-card {
+            background: #FFF5F5;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .qrcode-card h3 {
+            color: #FF6A88;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .qrcode-canvas {
+            margin: 1rem auto;
+            border: 4px solid white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .qrcode-url {
+            font-size: 0.75rem;
+            color: #999;
+            word-break: break-all;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .download-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .download-btn:hover {
+            background: #45a049;
+        }
+
+        .tips {
+            background: #E3F2FD;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+            border-left: 4px solid #2196F3;
+        }
+
+        .tips h3 {
+            color: #2196F3;
+            margin-bottom: 1rem;
+        }
+
+        .tips ul {
+            list-style-position: inside;
+            line-height: 2;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐱 二维码生成器</h1>
+        
+        <div class="intro">
+            <strong>使用说明：</strong><br>
+            1. 输入您的应用部署地址（例如：https://your-domain.com/office_pet_adventure.html）<br>
+            2. 点击"生成所有地点二维码"按钮<br>
+            3. 下载生成的二维码图片，打印后张贴在对应地点
+        </div>
+
+        <div class="input-section">
+            <div class="input-group">
+                <label for="baseUrl">应用部署地址：</label>
+                <input type="text" id="baseUrl" placeholder="https://your-domain.com/office_pet_adventure.html" 
+                       value="http://10.240.16.232:8080/office_pet_adventure.html">
+            </div>
+
+            <button class="btn" onclick="generateAllQRCodes()">🎨 生成所有地点二维码</button>
+            <button class="btn" onclick="downloadAllQRCodes()" style="background: #4CAF50;">📥 批量下载所有二维码</button>
+        </div>
+
+        <div id="qrcodeGrid" class="qrcode-grid"></div>
+
+        <div class="tips">
+            <h3>💡 部署建议</h3>
+            <ul>
+                <li>二维码尺寸：建议打印为 5×5cm，便于扫描</li>
+                <li>材质选择：防水贴纸或亚克力板，更耐用</li>
+                <li>张贴位置：咖啡机、工区入口、会议室门口、休息区等</li>
+                <li>高度建议：距离地面 1.2-1.5米，方便扫描</li>
+                <li>可添加装饰：在二维码周围添加地点名称和猫爪图标</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- QRCode.js 库 -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs2@0.0.2/qrcode.min.js"></script>
+    
+    <script>
+        const locations = [
+            { name: "咖啡机", icon: "☕" },
+            { name: "工区A", icon: "💼" },
+            { name: "工区B", icon: "💻" },
+            { name: "会议室", icon: "📊" },
+            { name: "休息区", icon: "🛋️" },
+            { name: "前台", icon: "🏢" }
+        ];
+
+        function generateAllQRCodes() {
+            const baseUrl = document.getElementById('baseUrl').value.trim();
+            
+            if (!baseUrl) {
+                alert('请输入应用部署地址！');
+                return;
+            }
+
+            const grid = document.getElementById('qrcodeGrid');
+            grid.innerHTML = '';
+
+            locations.forEach(location => {
+                const url = `${baseUrl}?location=${encodeURIComponent(location.name)}`;
+                
+                const card = document.createElement('div');
+                card.className = 'qrcode-card';
+                card.innerHTML = `
+                    <h3>${location.icon} ${location.name}</h3>
+                    <div id="qrcode-${location.name}" class="qrcode-container"></div>
+                    <div class="qrcode-url">${url}</div>
+                    <button class="download-btn" onclick="downloadQRCode('${location.name}')">
+                        📥 下载二维码
+                    </button>
+                `;
+                
+                grid.appendChild(card);
+
+                // 生成二维码
+                setTimeout(() => {
+                    new QRCode(document.getElementById(`qrcode-${location.name}`), {
+                        text: url,
+                        width: 200,
+                        height: 200,
+                        colorDark: "#000000",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                }, 100);
+            });
+        }
+
+        function downloadQRCode(locationName) {
+            const container = document.getElementById(`qrcode-${locationName}`);
+            const canvas = container.querySelector('canvas');
+            
+            if (!canvas) {
+                alert('二维码还未生成完成，请稍候再试！');
+                return;
+            }
+
+            // 创建一个新的canvas，添加白色背景和文字
+            const finalCanvas = document.createElement('canvas');
+            const ctx = finalCanvas.getContext('2d');
+            
+            // 设置最终canvas尺寸（二维码 + 文字区域）
+            finalCanvas.width = 240;
+            finalCanvas.height = 280;
+            
+            // 绘制白色背景
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+            
+            // 绘制二维码
+            ctx.drawImage(canvas, 20, 20, 200, 200);
+            
+            // 绘制地点名称
+            ctx.fillStyle = '#FF6A88';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(locationName, 120, 250);
+            
+            // 下载
+            finalCanvas.toBlob(blob => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `二维码-${locationName}.png`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        function downloadAllQRCodes() {
+            const grid = document.getElementById('qrcodeGrid');
+            if (grid.children.length === 0) {
+                alert('请先生成二维码！');
+                return;
+            }
+
+            locations.forEach((location, index) => {
+                setTimeout(() => {
+                    downloadQRCode(location.name);
+                }, index * 500); // 每个延迟500ms，避免浏览器阻止多次下载
+            });
+        }
+
+        // 页面加载时自动生成（如果有默认地址）
+        window.onload = function() {
+            const baseUrl = document.getElementById('baseUrl').value;
+            if (baseUrl) {
+                generateAllQRCodes();
+            }
+        };
+    </script>
+</body>
+</html>

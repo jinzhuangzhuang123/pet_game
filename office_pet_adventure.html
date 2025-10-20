@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>办公室萌宠寻友记</title>
+    <style>
+        /* ========== 基础样式 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #FF9A8B;
+            --primary-dark: #FF6A88;
+            --success-color: #4CAF50;
+            --warning-color: #FFA726;
+            --text-dark: #333;
+            --text-light: #666;
+            --bg-light: #FFF5F5;
+            --border-radius: 16px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 768px;
+            margin: 0 auto;
+            padding: 1rem;
+            padding-bottom: 80px;
+        }
+
+        /* ========== 通用组件 ========== */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            min-height: 44px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 106, 136, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 16px rgba(255, 106, 136, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-disabled {
+            background: #ccc;
+            color: #999;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-disabled:active {
+            transform: none;
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+            margin-bottom: 0.75rem;
+        }
+
+        /* ========== 导航栏 ========== */
+        .navbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .nav-item.active {
+            color: var(--primary-dark);
+        }
+
+        .nav-item:active {
+            transform: scale(0.9);
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-label {
+            font-size: 0.75rem;
+        }
+
+        /* ========== 页面容器 ========== */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== 主页样式 ========== */
+        .header {
+            text-align: center;
+            color: white;
+            padding: 2rem 0 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-name {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .stats-card {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-item {
+            background: var(--bg-light);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        /* ========== 邂逅页面样式 ========== */
+        .encounter-header {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .location-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border-radius: 20px;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .npc-container {
+            text-align: center;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .npc-avatar {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFE5E5, #FFF0F0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .rarity-stars {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .npc-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .npc-description {
+            color: var(--text-light);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .snack-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+
+        /* ========== 好友页面样式 ========== */
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .filter-tab {
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 2px solid var(--primary-color);
+            border-radius: 20px;
+            color: var(--primary-dark);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .filter-tab.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .friends-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .friend-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .friend-card:active {
+            transform: scale(0.95);
+        }
+
+        .friend-card.locked {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .friend-avatar {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 0.5rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFE5E5, #FFF0F0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .friend-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .friend-meta {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        /* ========== 背包页面样式 ========== */
+        .backpack-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .item-card {
+            background: var(--bg-light);
+            padding: 1rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .item-icon {
+            font-size: 2rem;
+        }
+
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .item-desc {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .item-count {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+        }
+
+        /* ========== 勋章页面样式 ========== */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .badge-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .badge-card.locked {
+            opacity: 0.5;
+        }
+
+        .badge-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            filter: grayscale(100%);
+        }
+
+        .badge-card:not(.locked) .badge-icon {
+            filter: none;
+        }
+
+        .badge-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-desc {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        /* ========== 弹窗样式 ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .question-text {
+            font-size: 1.125rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .option-btn {
+            padding: 1rem;
+            background: var(--bg-light);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background: white;
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ========== 动画效果 ========== */
+        .snack-animation {
+            position: absolute;
+            font-size: 2rem;
+            animation: throwSnack 0.5s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes throwSnack {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translate(50px, -80px) scale(1.2);
+            }
+            100% {
+                transform: translate(100px, -20px) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        .heart-animation {
+            position: absolute;
+            font-size: 2rem;
+            animation: floatHeart 1s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(0) scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-30px) scale(1.2);
+            }
+            100% {
+                transform: translateY(-60px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        .shake {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* ========== 提示消息 ========== */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-hover);
+            z-index: 3000;
+            animation: slideDown 0.3s ease;
+            max-width: 90%;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translate(-50%, -100px);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .toast.warning {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        /* ========== 加载动画 ========== */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading-paw {
+            font-size: 3rem;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* ========== 响应式设计 ========== */
+        @media (max-width: 480px) {
+            html {
+                font-size: 14px;
+            }
+
+            .friends-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .badges-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ========== 返回按钮 ========== */
+        .back-btn {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            width: 44px;
+            height: 44px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 100;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* ========== 进度条 ========== */
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        /* ========== 签到日历 ========== */
+        .signin-calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .signin-day {
+            aspect-ratio: 1;
+            background: var(--bg-light);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+
+        .signin-day.checked {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+
+        .signin-day .day-num {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .signin-day .check-mark {
+            font-size: 1.25rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 主页 -->
+        <div id="homePage" class="page active">
+            <div class="header">
+                <h1>🐱 办公室萌宠寻友记</h1>
+                <div class="user-name">欢迎，<span id="userName">探险家</span>！</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="exploreProgress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="card stats-card">
+                <div class="stat-item">
+                    <div class="stat-value" id="friendsCount">0</div>
+                    <div class="stat-label">好友数量</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="badgesCount">0</div>
+                    <div class="stat-label">勋章数量</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="normalSnackCount">0</div>
+                    <div class="stat-label">🍪 普通零食</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="superSnackCount">0</div>
+                    <div class="stat-label">🐟 高级零食</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <button class="btn btn-primary btn-block" onclick="app.startExplore()">
+                    🎒 开始探险
+                </button>
+                <p style="text-align: center; color: var(--text-light); margin-top: 1rem; font-size: 0.875rem;">
+                    扫描办公室各处的二维码，寻找可爱的猫咪吧！
+                </p>
+            </div>
+        </div>
+
+        <!-- 邂逅页面 -->
+        <div id="encounterPage" class="page">
+            <div class="back-btn" onclick="app.navigateTo('home')">←</div>
+            
+            <div class="encounter-header">
+                <div class="location-badge" id="currentLocation">📍 未知地点</div>
+            </div>
+
+            <div class="npc-container" id="npcContainer">
+                <!-- 动态生成 -->
+            </div>
+
+            <div class="card action-buttons" id="actionButtons">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+
+        <!-- 我的好友页面 -->
+        <div id="friendsPage" class="page">
+            <div class="header">
+                <h1>👥 我的好友</h1>
+                <div class="user-name">已结识 <span id="friendsProgress">0/0</span></div>
+            </div>
+
+            <div class="filter-tabs" id="filterTabs">
+                <div class="filter-tab active" data-filter="all">全部</div>
+                <div class="filter-tab" data-filter="normal">⭐ 普通</div>
+                <div class="filter-tab" data-filter="rare">⭐⭐ 稀有</div>
+                <div class="filter-tab" data-filter="legendary">⭐⭐⭐ 传说</div>
+            </div>
+
+            <div class="friends-grid" id="friendsGrid">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+
+        <!-- 我的背包页面 -->
+        <div id="backpackPage" class="page">
+            <div class="header">
+                <h1>🎒 我的背包</h1>
+            </div>
+
+            <div class="card backpack-section">
+                <div class="section-title">零食库存</div>
+                <div class="item-list">
+                    <div class="item-card">
+                        <div class="item-info">
+                            <div class="item-icon">🍪</div>
+                            <div>
+                                <div class="item-name">普通零食</div>
+                                <div class="item-desc">成功率 50%</div>
+                            </div>
+                        </div>
+                        <div class="item-count" id="backpackNormalSnack">0</div>
+                    </div>
+                    <div class="item-card">
+                        <div class="item-info">
+                            <div class="item-icon">🐟</div>
+                            <div>
+                                <div class="item-name">高级零食</div>
+                                <div class="item-desc">成功率 100%</div>
+                            </div>
+                        </div>
+                        <div class="item-count" id="backpackSuperSnack">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card backpack-section">
+                <div class="section-title">获取途径</div>
+                <div style="line-height: 1.8; color: var(--text-light);">
+                    <p>🍪 <strong>普通零食</strong>：每日签到、探索奖励</p>
+                    <p>🐟 <strong>高级零食</strong>：答题正确、勋章奖励</p>
+                    <p>💎 <strong>碎片</strong>：探索里程碑、特殊成就</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 我的勋章页面 -->
+        <div id="badgesPage" class="page">
+            <div class="header">
+                <h1>🏆 我的勋章</h1>
+                <div class="user-name">已获得 <span id="badgesProgress">0/0</span></div>
+            </div>
+
+            <div class="badges-grid" id="badgesGrid">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <nav class="navbar">
+        <a class="nav-item active" data-page="home" onclick="app.navigateTo('home')">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">首页</div>
+        </a>
+        <a class="nav-item" data-page="friends" onclick="app.navigateTo('friends')">
+            <div class="nav-icon">👥</div>
+            <div class="nav-label">好友</div>
+        </a>
+        <a class="nav-item" data-page="backpack" onclick="app.navigateTo('backpack')">
+            <div class="nav-icon">🎒</div>
+            <div class="nav-label">背包</div>
+        </a>
+        <a class="nav-item" data-page="badges" onclick="app.navigateTo('badges')">
+            <div class="nav-icon">🏆</div>
+            <div class="nav-label">勋章</div>
+        </a>
+    </nav>
+
+    <!-- 弹窗容器 -->
+    <div id="modalContainer"></div>
+
+    <script>
+        // ========== 数据定义 ==========
+        const npcData = {
+            tangtang_001: {
+                id: "tangtang_001",
+                name: "糖糖",
+                rarity: "normal",
+                avatar: "🐱",
+                description: "活泼可爱的橘猫，最喜欢在咖啡机旁晒太阳",
+                personality: "外向、好奇、贪吃",
+                favoriteFood: "小鱼干",
+                story: "糖糖是公司的开心果，总能在它身边感受到温暖。它喜欢在阳光明媚的下午，趴在咖啡机旁边打盹，偶尔会用小爪子拍拍路过的同事。"
+            },
+            jiabao_001: {
+                id: "jiabao_001",
+                name: "家宝",
+                rarity: "rare",
+                avatar: "🐈",
+                description: "优雅的英短，喜欢安静的角落",
+                personality: "内敛、温柔、聪明",
+                favoriteFood: "鸡胸肉",
+                story: "家宝是公司的智慧担当，常在书架旁思考猫生。它有着圆圆的脸蛋和温柔的眼神，虽然不太爱动，但总能在关键时刻给大家带来惊喜。"
+            },
+            mimi_001: {
+                id: "mimi_001",
+                name: "咪咪",
+                rarity: "normal",
+                avatar: "😺",
+                description: "调皮的小花猫，喜欢到处探险",
+                personality: "活泼、调皮、机灵",
+                favoriteFood: "猫薄荷",
+                story: "咪咪是办公室里最活跃的猫咪，经常在各个工区之间穿梭。它对一切都充满好奇，有时候会偷偷溜进会议室旁听。"
+            },
+            huahua_001: {
+                id: "huahua_001",
+                name: "花花",
+                rarity: "rare",
+                avatar: "😸",
+                description: "温柔的三花猫，喜欢陪伴大家工作",
+                personality: "温柔、体贴、安静",
+                favoriteFood: "罐头",
+                story: "花花是最善解人意的猫咪，当你加班疲惫时，它总会悄悄来到你身边，用温暖的身体给你安慰。"
+            },
+            baibai_001: {
+                id: "baibai_001",
+                name: "白白",
+                rarity: "normal",
+                avatar: "😻",
+                description: "纯白的波斯猫，优雅高贵",
+                personality: "高冷、优雅、挑剔",
+                favoriteFood: "三文鱼",
+                story: "白白有着雪白的毛发和蓝宝石般的眼睛，它对食物很挑剔，但一旦认可你，就会成为最忠实的朋友。"
+            },
+            heihei_001: {
+                id: "heihei_001",
+                name: "黑黑",
+                rarity: "legendary",
+                avatar: "😼",
+                description: "神秘的黑猫，据说能带来好运",
+                personality: "神秘、独立、聪慧",
+                favoriteFood: "高级猫粮",
+                story: "黑黑是公司的传说，很少有人能见到它。据说遇到黑黑的人都会在工作中获得好运，它是真正的幸运之猫。"
+            }
+        };
+
+        const locationNpcMap = {
+            "咖啡机": [
+                { npcId: "tangtang_001", weight: 70 },
+                { npcId: "mimi_001", weight: 25 },
+                { npcId: "heihei_001", weight: 5 }
+            ],
+            "工区A": [
+                { npcId: "jiabao_001", weight: 60 },
+                { npcId: "huahua_001", weight: 40 }
+            ],
+            "工区B": [
+                { npcId: "mimi_001", weight: 70 },
+                { npcId: "baibai_001", weight: 30 }
+            ],
+            "会议室": [
+                { npcId: "huahua_001", weight: 50 },
+                { npcId: "jiabao_001", weight: 30 },
+                { npcId: "heihei_001", weight: 20 }
+            ],
+            "休息区": [
+                { npcId: "baibai_001", weight: 60 },
+                { npcId: "tangtang_001", weight: 30 },
+                { npcId: "heihei_001", weight: 10 }
+            ],
+            "前台": [
+                { npcId: "mimi_001", weight: 50 },
+                { npcId: "huahua_001", weight: 50 }
+            ]
+        };
+
+        const questionBank = [
+            {
+                id: "q001",
+                category: "cat",
+                question: "猫咪一天要睡多少小时？",
+                options: ["8小时", "12小时", "16小时", "20小时"],
+                answer: 2,
+                explanation: "猫咪平均每天睡16小时，真是睡眠冠军！"
+            },
+            {
+                id: "q002",
+                category: "cat",
+                question: "猫咪最喜欢的温度是多少？",
+                options: ["15-20℃", "20-25℃", "25-30℃", "30-35℃"],
+                answer: 1,
+                explanation: "猫咪最舒适的温度是20-25℃，所以它们喜欢晒太阳。"
+            },
+            {
+                id: "q003",
+                category: "company",
+                question: "办公室里一共有几只吉祥物猫咪？",
+                options: ["4只", "5只", "6只", "7只"],
+                answer: 2,
+                explanation: "我们有6只可爱的吉祥物猫咪：糖糖、家宝、咪咪、花花、白白和黑黑！"
+            },
+            {
+                id: "q004",
+                category: "cat",
+                question: "猫咪用什么方式表达友好？",
+                options: ["摇尾巴", "露肚子", "弓背", "哈气"],
+                answer: 1,
+                explanation: "猫咪向你露出肚子是信任和友好的表现，说明它觉得很安全。"
+            },
+            {
+                id: "q005",
+                category: "cat",
+                question: "猫咪的胡须有什么作用？",
+                options: ["装饰", "测量距离", "散热", "防水"],
+                answer: 1,
+                explanation: "猫咪的胡须可以帮助它们测量空间大小，判断能否通过狭窄的地方。"
+            },
+            {
+                id: "q006",
+                category: "fun",
+                question: "哪个地点最容易遇到糖糖？",
+                options: ["会议室", "咖啡机", "工区A", "前台"],
+                answer: 1,
+                explanation: "糖糖最喜欢在咖啡机旁晒太阳，那里是它的最爱！"
+            },
+            {
+                id: "q007",
+                category: "cat",
+                question: "猫咪为什么喜欢箱子？",
+                options: ["好玩", "安全感", "凉快", "好吃"],
+                answer: 1,
+                explanation: "箱子能给猫咪带来安全感，让它们觉得被保护起来。"
+            },
+            {
+                id: "q008",
+                category: "cat",
+                question: "猫咪的视力在什么时候最好？",
+                options: ["白天", "黄昏", "夜晚", "全天一样"],
+                answer: 1,
+                explanation: "猫咪在黄昏和黎明时视力最好，这是它们的狩猎时间。"
+            },
+            {
+                id: "q009",
+                category: "fun",
+                question: "传说中的黑猫叫什么名字？",
+                options: ["黑黑", "影子", "夜猫", "墨墨"],
+                answer: 0,
+                explanation: "神秘的黑猫叫黑黑，遇到它会带来好运哦！"
+            },
+            {
+                id: "q010",
+                category: "cat",
+                question: "猫咪呼噜呼噜的声音表示什么？",
+                options: ["生病", "害怕", "满足", "饥饿"],
+                answer: 2,
+                explanation: "猫咪发出呼噜声通常表示它们感到满足和放松。"
+            }
+        ];
+
+        const badgeData = {
+            badge_first: {
+                id: "badge_first",
+                name: "初识萌友",
+                icon: "🎉",
+                description: "结识第1只猫咪",
+                reward: { superSnack: 1 }
+            },
+            badge_social: {
+                id: "badge_social",
+                name: "社交达人",
+                icon: "🌟",
+                description: "结识3只猫咪",
+                reward: { normalSnack: 3 }
+            },
+            badge_collector: {
+                id: "badge_collector",
+                name: "猫咪收藏家",
+                icon: "👑",
+                description: "结识所有普通和稀有猫咪",
+                reward: { superSnack: 3 }
+            },
+            badge_knowledge: {
+                id: "badge_knowledge",
+                name: "知识之星",
+                icon: "📚",
+                description: "答对5道题",
+                reward: { superSnack: 2 }
+            },
+            badge_explorer: {
+                id: "badge_explorer",
+                name: "探险家",
+                icon: "🗺️",
+                description: "访问所有地点",
+                reward: { normalSnack: 5 }
+            },
+            badge_master: {
+                id: "badge_master",
+                name: "全图鉴",
+                icon: "💎",
+                description: "结识所有猫咪",
+                reward: { superSnack: 5 }
+            }
+        };
+
+        // ========== 应用主逻辑 ==========
+        const app = {
+            userData: null,
+            currentNpc: null,
+            currentLocation: null,
+
+            // 初始化
+            init() {
+                this.loadUserData();
+                this.checkFirstVisit();
+                this.checkDailySignIn();
+                this.checkUrlParams();
+                this.updateAllUI();
+                this.setupEventListeners();
+            },
+
+            // 加载用户数据
+            loadUserData() {
+                const saved = localStorage.getItem('petAdventureData');
+                if (saved) {
+                    this.userData = JSON.parse(saved);
+                } else {
+                    this.userData = {
+                        userName: "探险家",
+                        firstVisit: true,
+                        lastVisitDate: this.getTodayDate(),
+                        myFriends: [],
+                        myBackpack: {
+                            normalSnack: 3,
+                            superSnack: 0
+                        },
+                        myShards: [],
+                        myBadges: [],
+                        answeredQuestions: [],
+                        visitedLocations: {},
+                        failCount: {},
+                        signInDays: [],
+                        correctAnswers: 0
+                    };
+                    this.saveUserData();
+                }
+            },
+
+            // 保存用户数据
+            saveUserData() {
+                localStorage.setItem('petAdventureData', JSON.stringify(this.userData));
+            },
+
+            // 获取今天日期
+            getTodayDate() {
+                return new Date().toISOString().split('T')[0];
+            },
+
+            // 获取当前时间
+            getCurrentTime() {
+                return new Date().toISOString();
+            },
+
+            // 检查首次访问
+            checkFirstVisit() {
+                if (this.userData.firstVisit) {
+                    this.showModal({
+                        title: "🎉 欢迎来到办公室萌宠寻友记！",
+                        body: `
+                            <p style="line-height: 1.8; margin-bottom: 1rem;">
+                                在这里，你可以通过扫描办公室各处的二维码，遇见可爱的猫咪吉祥物。
+                            </p>
+                            <p style="line-height: 1.8; margin-bottom: 1rem;">
+                                用零食投喂它们，就能成为好朋友！答题可以获得猫咪更喜欢的高级零食哦~
+                            </p>
+                            <p style="line-height: 1.8; color: var(--primary-dark); font-weight: 600;">
+                                🎁 新手礼包：3个普通零食
+                            </p>
+                        `,
+                        buttons: [
+                            { text: "开始探险", class: "btn-primary", onClick: () => this.closeModal() }
+                        ]
+                    });
+                    this.userData.firstVisit = false;
+                    this.saveUserData();
+                }
+            },
+
+            // 检查每日签到
+            checkDailySignIn() {
+                const today = this.getTodayDate();
+                const lastSignIn = this.userData.signInDays[this.userData.signInDays.length - 1];
+                
+                if (lastSignIn !== today) {
+                    // 检查是否连续签到
+                    const yesterday = new Date();
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    const yesterdayStr = yesterday.toISOString().split('T')[0];
+                    
+                    if (lastSignIn !== yesterdayStr && this.userData.signInDays.length > 0) {
+                        // 断签了，重置
+                        this.userData.signInDays = [];
+                    }
+                    
+                    this.showSignInModal();
+                }
+            },
+
+            // 显示签到弹窗
+            showSignInModal() {
+                const today = this.getTodayDate();
+                const days = this.userData.signInDays.length;
+                let reward = { normalSnack: 2 };
+                let rewardText = "🍪 普通零食 × 2";
+                
+                if ((days + 1) % 7 === 0) {
+                    reward = { normalSnack: 2, superSnack: 1 };
+                    rewardText = "🍪 普通零食 × 2 + 🐟 高级零食 × 1";
+                } else if ((days + 1) % 3 === 0) {
+                    reward = { normalSnack: 2, superSnack: 1 };
+                    rewardText = "🍪 普通零食 × 2 + 🐟 高级零食 × 1";
+                }
+
+                this.showModal({
+                    title: "📅 每日签到",
+                    body: `
+                        <div style="text-align: center; margin-bottom: 1rem;">
+                            <div style="font-size: 3rem; margin-bottom: 0.5rem;">✨</div>
+                            <p style="font-size: 1.125rem; margin-bottom: 0.5rem;">
+                                连续签到第 <strong style="color: var(--primary-dark);">${days + 1}</strong> 天
+                            </p>
+                            <p style="color: var(--text-light);">今日奖励：${rewardText}</p>
+                        </div>
+                    `,
+                    buttons: [
+                        {
+                            text: "领取奖励",
+                            class: "btn-primary",
+                            onClick: () => {
+                                this.userData.signInDays.push(today);
+                                this.userData.myBackpack.normalSnack += reward.normalSnack || 0;
+                                this.userData.myBackpack.superSnack += reward.superSnack || 0;
+                                this.saveUserData();
+                                this.updateAllUI();
+                                this.closeModal();
+                                this.showToast("签到成功！奖励已放入背包", "success");
+                            }
+                        }
+                    ]
+                });
+            },
+
+            // 检查URL参数
+            checkUrlParams() {
+                const params = new URLSearchParams(window.location.search);
+                const location = params.get('location');
+                
+                if (location && locationNpcMap[location]) {
+                    this.currentLocation = location;
+                    this.startEncounter(location);
+                }
+            },
+
+            // 开始探险
+            startExplore() {
+                this.showModal({
+                    title: "🎒 开始探险",
+                    body: `
+                        <p style="line-height: 1.8; margin-bottom: 1rem;">
+                            请扫描办公室各处的二维码，开始你的寻友之旅！
+                        </p>
+                        <p style="line-height: 1.8; color: var(--text-light);">
+                            💡 提示：咖啡机、工区、会议室、休息区等地方都有二维码哦~
+                        </p>
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: var(--bg-light); border-radius: 12px;">
+                            <p style="font-size: 0.875rem; color: var(--text-light); margin-bottom: 0.5rem;">
+                                测试用快速入口：
+                            </p>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                ${Object.keys(locationNpcMap).map(loc => 
+                                    `<button class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;" onclick="app.closeModal(); app.startEncounter('${loc}');">${loc}</button>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    `,
+                    buttons: [
+                        { text: "知道了", class: "btn-primary", onClick: () => this.closeModal() }
+                    ]
+                });
+            },
+
+            // 开始邂逅
+            startEncounter(location) {
+                this.currentLocation = location;
+                
+                // 检查冷却
+                if (this.checkCooldown(location)) {
+                    this.showToast("这里的猫咪都去休息了，过会再来看看吧~ ฅ^•ﻌ•^ฅ", "warning");
+                    return;
+                }
+
+                // 随机选择猫咪
+                const npcId = this.weightedRandom(locationNpcMap[location]);
+                this.currentNpc = npcData[npcId];
+
+                // 检查是否已结识
+                const isFriend = this.userData.myFriends.some(f => f.npcId === npcId);
+
+                this.navigateTo('encounter');
+                document.getElementById('currentLocation').textContent = `📍 ${location}`;
+
+                if (isFriend) {
+                    this.renderGreeting();
+                } else {
+                    this.renderEncounter();
+                }
+            },
+
+            // 加权随机
+            weightedRandom(items) {
+                const totalWeight = items.reduce((sum, item) => sum + item.weight, 0);
+                let random = Math.random() * totalWeight;
+                
+                for (let item of items) {
+                    if (random < item.weight) return item.npcId;
+                    random -= item.weight;
+                }
+                return items[0].npcId;
+            },
+
+            // 检查冷却
+            checkCooldown(location) {
+                const lastVisit = this.userData.visitedLocations[location];
+                if (!lastVisit) return false;
+                
+                const now = new Date().getTime();
+                const lastTime = new Date(lastVisit).getTime();
+                const cooldownMs = 30 * 60 * 1000; // 30分钟
+                
+                return (now - lastTime) < cooldownMs;
+            },
+
+            // 渲染邂逅界面
+            renderEncounter() {
+                const npc = this.currentNpc;
+                const rarityStars = { normal: "⭐", rare: "⭐⭐", legendary: "⭐⭐⭐" };
+                
+                document.getElementById('npcContainer').innerHTML = `
+                    <div class="npc-avatar" id="npcAvatar">${npc.avatar}</div>
+                    <div class="rarity-stars">${rarityStars[npc.rarity]}</div>
+                    <div class="npc-name">${npc.name}</div>
+                    <div class="npc-description">${npc.description}</div>
+                `;
+
+                const normalSnack = this.userData.myBackpack.normalSnack;
+                const superSnack = this.userData.myBackpack.superSnack;
+                const successRate = this.calculateSuccessRate(npc.id, 'normal');
+                const hasAnswered = this.userData.answeredQuestions.length >= questionBank.length;
+
+                document.getElementById('actionButtons').innerHTML = `
+                    <button class="btn ${normalSnack > 0 ? 'btn-primary' : 'btn-disabled'} btn-block" 
+                            onclick="app.feedSnack('normal')" 
+                            ${normalSnack === 0 ? 'disabled' : ''}>
+                        🍪 投喂普通零食
+                        <div class="snack-info">
+                            <span>剩余：${normalSnack} 个</span>
+                            <span>成功率：${successRate}%</span>
+                        </div>
+                    </button>
+                    
+                    ${superSnack > 0 ? `
+                        <button class="btn btn-success btn-block" onclick="app.feedSnack('super')">
+                            🐟 使用高级零食
+                            <div class="snack-info">
+                                <span>剩余：${superSnack} 个</span>
+                                <span style="color: #4CAF50;">必定成功 ✓</span>
+                            </div>
+                        </button>
+                    ` : ''}
+                    
+                    <button class="btn btn-warning btn-block ${hasAnswered ? 'btn-disabled' : ''}" 
+                            onclick="app.startQuiz()"
+                            ${hasAnswered ? 'disabled' : ''}>
+                        📚 知识挑战
+                        <div class="snack-info">
+                            <span>${hasAnswered ? '题库已答完' : '答对获得高级零食'}</span>
+                        </div>
+                    </button>
+                    
+                    <button class="btn btn-block" style="background: #eee; color: #666;" onclick="app.navigateTo('home')">
+                        👋 放弃离开
+                    </button>
+                `;
+            },
+
+            // 渲染问候界面
+            renderGreeting() {
+                const npc = this.currentNpc;
+                const friend = this.userData.myFriends.find(f => f.npcId === npc.id);
+                
+                document.getElementById('npcContainer').innerHTML = `
+                    <div class="npc-avatar">${npc.avatar}</div>
+                    <div class="npc-name">${npc.name}</div>
+                    <div class="npc-description">
+                        ${npc.name}向你打招呼！<br><br>
+                        <strong>性格：</strong>${npc.personality}<br>
+                        <strong>最爱：</strong>${npc.favoriteFood}<br><br>
+                        <div style="text-align: left; color: var(--text-light); font-size: 0.875rem;">
+                            ${npc.story}
+                        </div>
+                        <div style="margin-top: 1rem; padding: 0.75rem; background: var(--bg-light); border-radius: 8px; font-size: 0.875rem;">
+                            📍 结识地点：${friend.metAt}<br>
+                            ⏰ 结识时间：${new Date(friend.metTime).toLocaleString('zh-CN')}
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('actionButtons').innerHTML = `
+                    <button class="btn btn-primary btn-block" onclick="app.navigateTo('friends')">
+                        👥 查看所有好友
+                    </button>
+                    <button class="btn btn-block" style="background: #eee; color: #666;" onclick="app.navigateTo('home')">
+                        🏠 返回首页
+                    </button>
+                `;
+            },
+
+            // 计算成功率
+            calculateSuccessRate(npcId, snackType) {
+                if (snackType === 'super') return 100;
+                
+                let baseRate = 50;
+                const failCount = this.userData.failCount[npcId] || 0;
+                
+                if (failCount >= 3) baseRate = 80;
+                
+                return baseRate;
+            },
+
+            // 投喂零食
+            feedSnack(type) {
+                const npc = this.currentNpc;
+                const successRate = this.calculateSuccessRate(npc.id, type);
+                const isSuccess = Math.random() * 100 < successRate;
+
+                // 消耗零食
+                if (type === 'normal') {
+                    this.userData.myBackpack.normalSnack--;
+                } else {
+                    this.userData.myBackpack.superSnack--;
+                }
+
+                // 播放动画
+                this.playFeedAnimation(isSuccess);
+
+                setTimeout(() => {
+                    if (isSuccess) {
+                        // 成功
+                        this.userData.myFriends.push({
+                            npcId: npc.id,
+                            metAt: this.currentLocation,
+                            metTime: this.getCurrentTime()
+                        });
+                        this.userData.visitedLocations[this.currentLocation] = this.getCurrentTime();
+                        this.userData.failCount[npc.id] = 0;
+                        
+                        this.saveUserData();
+                        this.checkBadges();
+                        
+                        this.showModal({
+                            title: "🎉 成功啦！",
+                            body: `
+                                <div style="text-align: center;">
+                                    <div style="font-size: 4rem; margin-bottom: 1rem;">${npc.avatar}</div>
+                                    <p style="font-size: 1.25rem; margin-bottom: 0.5rem;">
+                                        太棒了！${npc.name}被你的真诚打动了 ฅ^•ﻌ•^ฅ
+                                    </p>
+                                    <p style="color: var(--text-light);">
+                                        ${npc.name}现在认识你啦！
+                                    </p>
+                                </div>
+                            `,
+                            buttons: [
+                                { text: "查看好友", class: "btn-primary", onClick: () => { this.closeModal(); this.navigateTo('friends'); } },
+                                { text: "继续探险", class: "btn-success", onClick: () => { this.closeModal(); this.navigateTo('home'); } }
+                            ]
+                        });
+                    } else {
+                        // 失败
+                        this.userData.failCount[npc.id] = (this.userData.failCount[npc.id] || 0) + 1;
+                        const failCount = this.userData.failCount[npc.id];
+                        
+                        // 保底机制
+                        if (failCount >= 5) {
+                            this.userData.myBackpack.superSnack++;
+                            this.userData.failCount[npc.id] = 0;
+                            this.saveUserData();
+                            
+                            this.showModal({
+                                title: "💝 保底奖励",
+                                body: `
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 3rem; margin-bottom: 1rem;">🐟</div>
+                                        <p style="line-height: 1.8;">
+                                            别灰心！你的坚持感动了我们<br>
+                                            获得 <strong style="color: var(--primary-dark);">高级零食 × 1</strong><br><br>
+                                            <span style="color: var(--text-light); font-size: 0.875rem;">
+                                                使用高级零食必定成功哦！
+                                            </span>
+                                        </p>
+                                    </div>
+                                `,
+                                buttons: [
+                                    { text: "继续尝试", class: "btn-primary", onClick: () => { this.closeModal(); this.renderEncounter(); } }
+                                ]
+                            });
+                        } else {
+                            this.saveUserData();
+                            this.showToast(`${npc.name}好像不太饿，要不试试它最爱的高级零食？`, "warning");
+                            this.renderEncounter();
+                        }
+                    }
+                    
+                    this.updateAllUI();
+                }, 1000);
+            },
+
+            // 播放投喂动画
+            playFeedAnimation(isSuccess) {
+                const avatar = document.getElementById('npcAvatar');
+                
+                // 零食飞行动画
+                const snack = document.createElement('div');
+                snack.className = 'snack-animation';
+                snack.textContent = '🍪';
+                snack.style.left = '20%';
+                snack.style.top = '50%';
+                avatar.appendChild(snack);
+                
+                setTimeout(() => snack.remove(), 500);
+                
+                if (isSuccess) {
+                    // 成功：爱心动画
+                    setTimeout(() => {
+                        for (let i = 0; i < 5; i++) {
+                            setTimeout(() => {
+                                const heart = document.createElement('div');
+                                heart.className = 'heart-animation';
+                                heart.textContent = '❤️';
+                                heart.style.left = `${30 + Math.random() * 40}%`;
+                                heart.style.top = '50%';
+                                avatar.appendChild(heart);
+                                setTimeout(() => heart.remove(), 1000);
+                            }, i * 100);
+                        }
+                    }, 300);
+                } else {
+                    // 失败：摇头动画
+                    setTimeout(() => {
+                        avatar.classList.add('shake');
+                        setTimeout(() => avatar.classList.remove('shake'), 500);
+                    }, 300);
+                }
+            },
+
+            // 开始答题
+            startQuiz() {
+                // 筛选未答过的题目
+                const availableQuestions = questionBank.filter(q => 
+                    !this.userData.answeredQuestions.includes(q.id)
+                );
+                
+                if (availableQuestions.length === 0) {
+                    this.showToast("题库已答完，明天再来吧！", "warning");
+                    return;
+                }
+                
+                const question = availableQuestions[Math.floor(Math.random() * availableQuestions.length)];
+                
+                this.showModal({
+                    title: "📚 知识挑战",
+                    body: `
+                        <div class="question-text">${question.question}</div>
+                        <div class="options-list">
+                            ${question.options.map((opt, idx) => `
+                                <button class="option-btn" onclick="app.answerQuestion('${question.id}', ${idx})">
+                                    ${String.fromCharCode(65 + idx)}. ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                    `,
+                    buttons: []
+                });
+            },
+
+            // 回答问题
+            answerQuestion(questionId, selectedIndex) {
+                const question = questionBank.find(q => q.id === questionId);
+                const isCorrect = selectedIndex === question.answer;
+                
+                this.userData.answeredQuestions.push(questionId);
+                
+                if (isCorrect) {
+                    this.userData.myBackpack.superSnack++;
+                    this.userData.correctAnswers++;
+                    this.saveUserData();
+                    this.checkBadges();
+                    
+                    this.showModal({
+                        title: "✅ 回答正确！",
+                        body: `
+                            <div style="text-align: center;">
+                                <div style="font-size: 3rem; margin-bottom: 1rem;">🎉</div>
+                                <p style="font-size: 1.125rem; margin-bottom: 1rem;">
+                                    知识就是力量！
+                                </p>
+                                <p style="color: var(--text-light); margin-bottom: 1rem;">
+                                    ${question.explanation}
+                                </p>
+                                <div style="padding: 1rem; background: var(--bg-light); border-radius: 12px;">
+                                    获得奖励：🐟 <strong style="color: var(--primary-dark);">高级零食 × 1</strong>
+                                </div>
+                            </div>
+                        `,
+                        buttons: [
+                            { text: "继续投喂", class: "btn-primary", onClick: () => { this.closeModal(); this.renderEncounter(); } }
+                        ]
+                    });
+                } else {
+                    this.saveUserData();
+                    
+                    this.showModal({
+                        title: "💭 答错了",
+                        body: `
+                            <div style="text-align: center;">
+                                <div style="font-size: 3rem; margin-bottom: 1rem;">🤔</div>
+                                <p style="color: var(--text-light); margin-bottom: 1rem;">
+                                    正确答案是：<strong>${question.options[question.answer]}</strong>
+                                </p>
+                                <p style="color: var(--text-light); font-size: 0.875rem;">
+                                    ${question.explanation}
+                                </p>
+                            </div>
+                        `,
+                        buttons: [
+                            { text: "继续努力", class: "btn-primary", onClick: () => { this.closeModal(); this.renderEncounter(); } }
+                        ]
+                    });
+                }
+                
+                this.updateAllUI();
+            },
+
+            // 检查勋章
+            checkBadges() {
+                const friendsCount = this.userData.myFriends.length;
+                const correctAnswers = this.userData.correctAnswers;
+                const visitedCount = Object.keys(this.userData.visitedLocations).length;
+                const totalLocations = Object.keys(locationNpcMap).length;
+                const normalAndRare = Object.values(npcData).filter(n => n.rarity !== 'legendary').length;
+                const totalNpcs = Object.keys(npcData).length;
+                
+                const checks = [
+                    { badge: 'badge_first', condition: friendsCount >= 1 },
+                    { badge: 'badge_social', condition: friendsCount >= 3 },
+                    { badge: 'badge_knowledge', condition: correctAnswers >= 5 },
+                    { badge: 'badge_explorer', condition: visitedCount >= totalLocations },
+                    { badge: 'badge_collector', condition: friendsCount >= normalAndRare },
+                    { badge: 'badge_master', condition: friendsCount >= totalNpcs }
+                ];
+                
+                checks.forEach(({ badge, condition }) => {
+                    if (condition && !this.userData.myBadges.includes(badge)) {
+                        this.unlockBadge(badge);
+                    }
+                });
+            },
+
+            // 解锁勋章
+            unlockBadge(badgeId) {
+                const badge = badgeData[badgeId];
+                this.userData.myBadges.push(badgeId);
+                
+                // 发放奖励
+                if (badge.reward.normalSnack) {
+                    this.userData.myBackpack.normalSnack += badge.reward.normalSnack;
+                }
+                if (badge.reward.superSnack) {
+                    this.userData.myBackpack.superSnack += badge.reward.superSnack;
+                }
+                
+                this.saveUserData();
+                
+                setTimeout(() => {
+                    this.showToast(`🏆 解锁勋章：${badge.name}`, "success");
+                }, 500);
+            },
+
+            // 导航
+            navigateTo(pageName) {
+                // 隐藏所有页面
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                
+                // 显示目标页面
+                document.getElementById(pageName + 'Page').classList.add('active');
+                const navItem = document.querySelector(`.nav-item[data-page="${pageName}"]`);
+                if (navItem) navItem.classList.add('active');
+                
+                // 更新对应页面内容
+                if (pageName === 'friends') {
+                    this.renderFriendsPage();
+                } else if (pageName === 'badges') {
+                    this.renderBadgesPage();
+                }
+                
+                this.updateAllUI();
+            },
+
+            // 渲染好友页面
+            renderFriendsPage() {
+                const allNpcs = Object.values(npcData);
+                const myFriendIds = this.userData.myFriends.map(f => f.npcId);
+                
+                document.getElementById('friendsProgress').textContent = 
+                    `${myFriendIds.length}/${allNpcs.length}`;
+                
+                const filterTabs = document.querySelectorAll('.filter-tab');
+                filterTabs.forEach(tab => {
+                    tab.onclick = () => {
+                        filterTabs.forEach(t => t.classList.remove('active'));
+                        tab.classList.add('active');
+                        this.filterFriends(tab.dataset.filter);
+                    };
+                });
+                
+                this.filterFriends('all');
+            },
+
+            // 筛选好友
+            filterFriends(filter) {
+                const allNpcs = Object.values(npcData);
+                const myFriendIds = this.userData.myFriends.map(f => f.npcId);
+                const rarityStars = { normal: "⭐", rare: "⭐⭐", legendary: "⭐⭐⭐" };
+                
+                let filtered = allNpcs;
+                if (filter !== 'all') {
+                    filtered = allNpcs.filter(n => n.rarity === filter);
+                }
+                
+                const html = filtered.map(npc => {
+                    const isFriend = myFriendIds.includes(npc.id);
+                    const friend = this.userData.myFriends.find(f => f.npcId === npc.id);
+                    
+                    return `
+                        <div class="friend-card ${!isFriend ? 'locked' : ''}" 
+                             ${isFriend ? `onclick="app.showFriendDetail('${npc.id}')"` : ''}>
+                            <div class="friend-avatar">${isFriend ? npc.avatar : '❓'}</div>
+                            <div class="rarity-stars">${rarityStars[npc.rarity]}</div>
+                            <div class="friend-name">${isFriend ? npc.name : '???'}</div>
+                            <div class="friend-meta">
+                                ${isFriend ? `📍 ${friend.metAt}` : '未结识'}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                document.getElementById('friendsGrid').innerHTML = html;
+            },
+
+            // 显示好友详情
+            showFriendDetail(npcId) {
+                const npc = npcData[npcId];
+                const friend = this.userData.myFriends.find(f => f.npcId === npcId);
+                const rarityStars = { normal: "⭐", rare: "⭐⭐", legendary: "⭐⭐⭐" };
+                
+                this.showModal({
+                    title: npc.name,
+                    body: `
+                        <div style="text-align: center;">
+                            <div style="font-size: 5rem; margin-bottom: 1rem;">${npc.avatar}</div>
+                            <div style="font-size: 1.25rem; margin-bottom: 0.5rem;">${rarityStars[npc.rarity]}</div>
+                            <p style="color: var(--text-light); margin-bottom: 1rem;">${npc.description}</p>
+                            
+                            <div style="text-align: left; background: var(--bg-light); padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+                                <p style="margin-bottom: 0.5rem;"><strong>性格：</strong>${npc.personality}</p>
+                                <p style="margin-bottom: 0.5rem;"><strong>最爱：</strong>${npc.favoriteFood}</p>
+                                <p style="margin-bottom: 0.5rem;"><strong>结识地点：</strong>${friend.metAt}</p>
+                                <p><strong>结识时间：</strong>${new Date(friend.metTime).toLocaleString('zh-CN')}</p>
+                            </div>
+                            
+                            <div style="text-align: left; color: var(--text-light); font-size: 0.875rem; line-height: 1.6;">
+                                ${npc.story}
+                            </div>
+                        </div>
+                    `,
+                    buttons: [
+                        { text: "关闭", class: "btn-primary", onClick: () => this.closeModal() }
+                    ]
+                });
+            },
+
+            // 渲染勋章页面
+            renderBadgesPage() {
+                const allBadges = Object.values(badgeData);
+                const myBadgeIds = this.userData.myBadges;
+                
+                document.getElementById('badgesProgress').textContent = 
+                    `${myBadgeIds.length}/${allBadges.length}`;
+                
+                const html = allBadges.map(badge => {
+                    const isUnlocked = myBadgeIds.includes(badge.id);
+                    
+                    return `
+                        <div class="badge-card ${!isUnlocked ? 'locked' : ''}">
+                            <div class="badge-icon">${badge.icon}</div>
+                            <div class="badge-name">${badge.name}</div>
+                            <div class="badge-desc">${badge.description}</div>
+                            ${isUnlocked ? `
+                                <div style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--success-color);">
+                                    ✓ 已获得
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+                
+                document.getElementById('badgesGrid').innerHTML = html;
+            },
+
+            // 更新所有UI
+            updateAllUI() {
+                // 首页统计
+                document.getElementById('userName').textContent = this.userData.userName;
+                document.getElementById('friendsCount').textContent = this.userData.myFriends.length;
+                document.getElementById('badgesCount').textContent = this.userData.myBadges.length;
+                document.getElementById('normalSnackCount').textContent = this.userData.myBackpack.normalSnack;
+                document.getElementById('superSnackCount').textContent = this.userData.myBackpack.superSnack;
+                
+                // 探索进度
+                const visitedCount = Object.keys(this.userData.visitedLocations).length;
+                const totalLocations = Object.keys(locationNpcMap).length;
+                const progress = (visitedCount / totalLocations) * 100;
+                document.getElementById('exploreProgress').style.width = progress + '%';
+                
+                // 背包页面
+                document.getElementById('backpackNormalSnack').textContent = this.userData.myBackpack.normalSnack;
+                document.getElementById('backpackSuperSnack').textContent = this.userData.myBackpack.superSnack;
+            },
+
+            // 显示弹窗
+            showModal({ title, body, buttons }) {
+                const buttonsHtml = buttons.map(btn => 
+                    `<button class="btn ${btn.class} btn-block" onclick="(${btn.onClick.toString()})()">${btn.text}</button>`
+                ).join('');
+                
+                const html = `
+                    <div class="modal active" id="currentModal" onclick="if(event.target === this) app.closeModal()">
+                        <div class="modal-content">
+                            <div class="modal-title">${title}</div>
+                            <div class="modal-body">${body}</div>
+                            ${buttonsHtml}
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('modalContainer').innerHTML = html;
+            },
+
+            // 关闭弹窗
+            closeModal() {
+                document.getElementById('modalContainer').innerHTML = '';
+            },
+
+            // 显示提示
+            showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.style.animation = 'slideDown 0.3s ease reverse';
+                    setTimeout(() => toast.remove(), 300);
+                }, 2500);
+            },
+
+            // 设置事件监听
+            setupEventListeners() {
+                // 防止双击缩放
+                let lastTouchEnd = 0;
+                document.addEventListener('touchend', (e) => {
+                    const now = Date.now();
+                    if (now - lastTouchEnd <= 300) {
+                        e.preventDefault();
+                    }
+                    lastTouchEnd = now;
+                }, false);
+            }
+        };
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
